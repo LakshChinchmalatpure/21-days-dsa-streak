@@ -1,0 +1,34 @@
+class Solution {
+public:
+    int minEdges(vector<vector<int>>& adj, int u, int v) {
+
+        int n = adj.size();
+
+        vector<int> dist(n, -1);
+        queue<int> q;
+
+        q.push(u);
+        dist[u] = 0;
+
+        while (!q.empty()) {
+
+            int node = q.front();
+            q.pop();
+
+            if (node == v) {
+                return dist[node];
+            }
+
+            for (int neighbour : adj[node]) {
+
+                if (dist[neighbour] == -1) {
+
+                    dist[neighbour] = dist[node] + 1;
+                    q.push(neighbour);
+                }
+            }
+        }
+
+        return -1;
+    }
+};

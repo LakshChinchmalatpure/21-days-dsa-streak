@@ -19,7 +19,7 @@ This repo is my public log of that streak. Each day gets one solution file, a sh
 
 | Day | Date | Problem | Topic | Difficulty | Time | Space | Solution |
 |:---:|:----:|---------|-------|:----------:|:----:|:-----:|:--------:|
-| 1 | 29 Nov 2026 | Minimum Edges Between Two Vertices | Graphs, BFS | Easy | O(V + E) | O(V) | [day-01]([./day-01-minimum-edges-between-two-vertices.cpp](https://github.com/LakshChinchmalatpure/21-days-dsa-streak/blob/main/21-days-dsa-streak/day01/day01_code.txt)) |
+| 1 | 29 Nov 2026 | Minimum Edges Between Two Vertices | Graphs, BFS | Easy | O(V + E) | O(V) | [day-01]([(https://github.com/LakshChinchmalatpure/21-days-dsa-streak/blob/main/21-days-dsa-streak/day01/day01_code.txt)) |
 | 2 | | | | | | | |
 | 3 | | | | | | | |
 | 4 | | | | | | | |

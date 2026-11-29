@@ -17,29 +17,29 @@ This repo is my public log of that streak. Each day gets one solution file, a sh
 
 ## Progress
 
-| Day | Date | Problem | Topic | Difficulty | Time | Space | Solution |
-|:---:|:----:|---------|-------|:----------:|:----:|:-----:|:--------:|
-| 1 | 29 Nov 2026 | Minimum Edges Between Two Vertices | Graphs, BFS | Easy | O(V + E) | O(V) | [day-01]([(https://github.com/LakshChinchmalatpure/21-days-dsa-streak/blob/main/21-days-dsa-streak/day01/day01_code.txt)) |
-| 2 | | | | | | | |
-| 3 | | | | | | | |
-| 4 | | | | | | | |
-| 5 | | | | | | | |
-| 6 | | | | | | | |
-| 7 | | | | | | | |
-| 8 | | | | | | | |
-| 9 | | | | | | | |
-| 10 | | | | | | | |
-| 11 | | | | | | | |
-| 12 | | | | | | | |
-| 13 | | | | | | | |
-| 14 | | | | | | | |
-| 15 | | | | | | | |
-| 16 | | | | | | | |
-| 17 | | | | | | | |
-| 18 | | | | | | | |
-| 19 | | | | | | | |
-| 20 | | | | | | | |
-| 21 | | | | | | | |
+| Day | Date | Problem | Topic | Difficulty | Time | Space |
+|:---:|:----:|---------|-------|:----------:|:----:|:-----:|
+| 1 | 29 Nov 2026 | Minimum Edges Between Two Vertices | Graphs, BFS | Easy | O(V + E) | O(V) | 
+| 2 | | | | | | | 
+| 3 | | | | | | | 
+| 4 | | | | | | | 
+| 5 | | | | | | | 
+| 6 | | | | | | | 
+| 7 | | | | | | | 
+| 8 | | | | | | | 
+| 9 | | | | | | | 
+| 10 | | | | | | | 
+| 11 | | | | | | | 
+| 12 | | | | | | | 
+| 13 | | | | | | | 
+| 14 | | | | | | | 
+| 15 | | | | | | | 
+| 16 | | | | | | | 
+| 17 | | | | | | | 
+| 18 | | | | | | | 
+| 19 | | | | | | | 
+| 20 | | | | | | | 
+| 21 | | | | | | | 
 
 ## Featured solution: Day 1, Minimum Edges Between Two Vertices
 

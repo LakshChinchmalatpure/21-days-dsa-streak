@@ -1,0 +1,48 @@
+class Solution {
+    countPaths(adj, u, v) {
+        const MOD = 1000000007;
+        const n = adj.length;
+
+        let indegree = new Array(n).fill(0);
+
+        // Calculate indegree of all vertices
+        for (let i = 0; i < n; i++) {
+            for (let node of adj[i]) {
+                indegree[node]++;
+            }
+        }
+
+        // Initialize queue
+        let queue = [];
+
+        for (let i = 0; i < n; i++) {
+            if (indegree[i] === 0) {
+                queue.push(i);
+            }
+        }
+
+        // DP array to count paths
+        let dp = new Array(n).fill(0);
+        dp[u] = 1;
+
+        let front = 0;
+
+        // Topological sorting
+        while (front < queue.length) {
+            let curr = queue[front++];
+
+            for (let next of adj[curr]) {
+
+                dp[next] = (dp[next] + dp[curr]) % MOD;
+
+                indegree[next]--;
+
+                if (indegree[next] === 0) {
+                    queue.push(next);
+                }
+            }
+        }
+
+        return dp[v];
+    }
+}

@@ -5,7 +5,7 @@
 ![Language](https://img.shields.io/badge/language-C%2B%2B%20%7C%20JavaScript-blue)
 ![Challenge](https://img.shields.io/badge/challenge-21%20Day%20POTD-green)
 ![Platform](https://img.shields.io/badge/platform-GeeksforGeeks-2f8d46)
-![Progress](https://img.shields.io/badge/progress-2%2F21-orange)
+![Progress](https://img.shields.io/badge/progress-3%2F21-orange)
 
 ## About
 
@@ -21,7 +21,7 @@ This repo is my public log of that streak. Each day gets one solution file, a sh
 |:---:|:----:|---------|-------|:----------:|:----:|:-----:|
 | 1 | 29 Nov 2026 | Minimum Edges Between Two Vertices | Graphs, BFS | Easy | O(V + E) | O(V) |
 | 2 | 30 Nov 2026 | Possible Paths Between 2 Vertices | DAG, Topological Sort, DP | Medium | O(V + E) | O(V) |
-| 3 | | | | | | |
+| 3 | 1 Dec 2026 | Detect Cycle in an Undirected Graph | Graphs, BFS, Cycle Detection | Medium | O(V + E) | O(V) |
 | 4 | | | | | | |
 | 5 | | | | | | |
 | 6 | | | | | | |
@@ -43,14 +43,13 @@ This repo is my public log of that streak. Each day gets one solution file, a sh
 
 ## Solution notes
 
-### Day 2: Possible Paths Between 2 Vertices
+### Day 3: Detect Cycle in an Undirected Graph
 
-**Problem:** Given a directed acyclic graph (DAG) as an adjacency list and two vertices `u` and `v`, count the number of distinct paths from `u` to `v`. Return the answer modulo 10⁹ + 7.
+**Problem:** Given an undirected graph with `V` vertices as an adjacency list, return `true` if the graph contains a cycle, otherwise `false`.
 
-**Why not plain DFS:** A DFS that walks every path one by one does exponential work, because the same sub-paths are explored again and again.
+**The trap:** In an undirected graph every edge works in both directions, so a plain "already visited" check reports a false cycle straight away: from any node you always see the node you just came from.
 
-**Approach:** Topological sort (Kahn's algorithm) combined with dynamic programming.
-1. Compute the in-degree of every vertex.
-2. Set `dp[u] = 1`, because there is exactly one way to reach the start vertex.
-3. Push every vertex with in-degree 0 into a queue.
-4. Pop a vertex `curr`. For each edge `curr -> next`, do `dp[next] = (dp[next] + dp[curr]) % MOD`, then decrease the in-degree of `next`.
+**Approach:** Breadth-first search that carries `(node, parent)` in the queue.
+1. Keep a `vis` array. Mark a node visited when it enters the queue.
+2. Push the start node with parent `-1`.
+3. Pop `(node, parent)`. For each

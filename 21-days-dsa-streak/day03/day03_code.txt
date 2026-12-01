@@ -1,0 +1,55 @@
+class Solution {
+public:
+    bool isCycle(vector<vector<int>>& adj) {
+        int V = adj.size();
+
+        vector<int> vis(V, 0);
+
+        for(int i = 0; i < V; i++) {
+
+            if(!vis[i]) {  //!vis[i] means the node has not been visited.
+
+                queue<pair<int,int>> q;
+
+                q.push({i, -1});
+                vis[i] = 1;
+
+                while(!q.empty()) {
+
+                    int node = q.front().first;
+                    int parent = q.front().second;
+                    q.pop();
+
+                    for(auto it : adj[node]) { //This loop checks every neighbour of the current node.
+
+                        if(!vis[it]) {
+                            vis[it] = 1;
+                            q.push({it, node});
+                        }
+
+                        else if(it != parent) { //This condition detects a cycle.
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+};
+
+/*
+Normally, BFS uses:
+queue<int> q;
+
+But here we use:
+queue<pair<int,int>> q;
+
+Why?
+
+Because we need to store TWO things:
+1. Current node.
+2. Parent node.
+For example:
+*/

@@ -5,7 +5,7 @@
 ![Language](https://img.shields.io/badge/language-C%2B%2B%20%7C%20JavaScript-blue)
 ![Challenge](https://img.shields.io/badge/challenge-21%20Day%20POTD-green)
 ![Platform](https://img.shields.io/badge/platform-GeeksforGeeks-2f8d46)
-![Progress](https://img.shields.io/badge/progress-5%2F21-orange)
+![Progress](https://img.shields.io/badge/progress-6%2F21-orange)
 
 ## About
 
@@ -24,7 +24,7 @@ This repo is my public log of that streak. Each day gets one solution file, a sh
 | 3 | 1 Dec 2026 | Detect Cycle in an Undirected Graph | Graphs, BFS, Cycle Detection | Medium | O(V + E) | O(V) |
 | 4 | 2 Dec 2026 | Bipartite Graph | Graphs, BFS, 2-Colouring | Medium | O(V + E) | O(V) |
 | 5 | 3 Dec 2026 | M-Coloring Problem | Backtracking, Graph Coloring | Medium | O(V · m^V) | O(V) |
-| 6 | | | | | | |
+| 6 | 4 Dec 2026 | Detect Cycle in a Directed Graph | Graphs, DFS, Cycle Detection | Medium | O(V + E) | O(V) |
 | 7 | | | | | | |
 | 8 | | | | | | |
 | 9 | | | | | | |
@@ -42,6 +42,74 @@ This repo is my public log of that streak. Each day gets one solution file, a sh
 | 21 | | | | | | |
 
 ## Solution notes
+
+### Day 6: Detect Cycle in a Directed Graph
+
+**Problem:** Given a directed graph with `V` vertices as an adjacency list, return `true` if it contains a cycle, otherwise `false`.
+
+**Why the Day 3 approach fails here:** In an undirected graph, "visited and not my parent" signals a cycle. In a directed graph that rule is wrong, because a node can be reached through two different branches (a diamond shape) without any cycle.
+
+**Approach:** DFS with two arrays.
+1. `vis[]` marks every node that has been visited at any point in the search.
+2. `pathVis[]` marks only the nodes on the current recursion path.
+3. For each neighbour of the current node:
+   - if it is unvisited, recurse into it, and return `true` if that recursion finds a cycle;
+   - if it is already on the current path (`pathVis[neighbor]`), there is a back edge, so a cycle exists. Return `true`.
+4. When leaving a node, reset `pathVis[node] = 0`, so a finished branch is never mistaken for part of the current path.
+5. Start a DFS from every unvisited vertex so that disconnected components are covered.
+
+**Why it works:** A directed cycle exists exactly when DFS reaches a node that is still on its own recursion path. Nodes that were visited but have already finished cannot close a cycle.
+
+**Where it is used:** Circular imports and dependency loops in build tools and package managers, deadlock detection (a cycle in a wait-for graph), and circular references in workflows and task pipelines.
+
+**Complexity:** O(V + E) time, O(V) space for the two arrays and the recursion stack.
+
+**Result:** 1123 / 1123 test cases passed (second attempt).
+
+```cpp
+class Solution {
+  public:
+
+    bool dfs(int node, vector<vector<int>>& adj,
+             vector<int>& vis, vector<int>& pathVis) {
+
+        vis[node] = 1;
+        pathVis[node] = 1;
+
+        for (auto neighbor : adj[node]) {
+
+            if (!vis[neighbor]) {
+                if (dfs(neighbor, adj, vis, pathVis))
+                    return true;
+            }
+            else if (pathVis[neighbor]) {
+                return true;
+            }
+        }
+
+        pathVis[node] = 0;
+        return false;
+    }
+
+    bool isCyclic(vector<vector<int>> &adj) {
+
+        int V = adj.size();
+
+        vector<int> vis(V, 0);
+        vector<int> pathVis(V, 0);
+
+        for (int i = 0; i < V; i++) {
+
+            if (!vis[i]) {
+                if (dfs(i, adj, vis, pathVis))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+};
+```
 
 ### Day 5: M-Coloring Problem
 
@@ -221,91 +289,4 @@ public:
 1. Keep a `dist` array initialised to `-1`. It stores the shortest distance from `u` and also marks which nodes are already visited.
 2. Push `u` into a queue with `dist[u] = 0`.
 3. Pop a node. If it is `v`, return its distance. Otherwise push every unvisited neighbour with `dist[neighbour] = dist[node] + 1`.
-4. If the queue empties without reaching `v`, the graph has no path between them, so return `-1`.
-
-**Why BFS:** All edges have equal weight, and BFS explores the graph level by level, so the first time it reaches `v` is guaranteed to be the shortest path.
-
-**Complexity:** O(V + E) time, O(V) space.
-
-```cpp
-int minEdges(vector<vector<int>>& adj, int u, int v) {
-    int n = adj.size();
-    vector<int> dist(n, -1);
-    queue<int> q;
-
-    q.push(u);
-    dist[u] = 0;
-
-    while (!q.empty()) {
-        int node = q.front();
-        q.pop();
-
-        if (node == v) return dist[node];
-
-        for (int neighbour : adj[node]) {
-            if (dist[neighbour] == -1) {
-                dist[neighbour] = dist[node] + 1;
-                q.push(neighbour);
-            }
-        }
-    }
-    return -1;
-}
-```
-
-## Repository structure
-
-```
-21-days-dsa-streak/
-├── README.md
-├── day-01-minimum-edges-between-two-vertices.cpp
-├── day-02-possible-paths-between-2-vertices.js
-├── day-03-detect-cycle-in-an-undirected-graph.cpp
-├── day-04-bipartite-graph.cpp
-├── day-05-m-coloring-problem.cpp
-├── day-06-<problem-name>
-├── ...
-└── day-21-<problem-name>
-```
-
-Each file starts with a short comment block:
-
-```
-// Problem   : <name>
-// Platform  : GeeksforGeeks POTD
-// Approach  : <2-3 lines>
-// Time      : O(...)
-// Space     : O(...)
-```
-
-## Running a solution locally
-
-```bash
-# C++ solutions
-g++ -std=c++17 day-01-minimum-edges-between-two-vertices.cpp -o day01
-./day01
-
-# JavaScript solutions
-node day-02-possible-paths-between-2-vertices.js
-```
-
-The solutions are written in the GeeksforGeeks function format (`class Solution`), so add your own driver code (`main()` in C++, a small test call in JavaScript) to run them locally.
-
-## Challenge rules I'm following
-
-- Solve the GfG Problem of the Day, every day, for 21 consecutive days
-- Post a screenshot of each solved problem on LinkedIn with #geekstreak and #npci, tagging GeeksforGeeks and NPCI
-- Keep all screenshots for verification
-- Post a final write-up on Day 21
-
-## Connect
-
-- LinkedIn: [laksh-chinchmalatpure](https://linkedin.com/in/laksh-chinchmalatpure-999565328)
-- GitHub: [LakshChinchmalatpure](https://github.com/LakshChinchmalatpure)
-- Email: lakshchinchmalatpure@gmail.com
-
-If this repo helps you, a star ⭐ is appreciated, and feel free to suggest a better approach in an issue.
-
----
-
-*#geekstreak #npci #DSA #GeeksforGeeks #Cpp #JavaScript #ProblemSolving*
+4. If the queue empties without

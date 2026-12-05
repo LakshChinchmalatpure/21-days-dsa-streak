@@ -5,7 +5,7 @@
 ![Language](https://img.shields.io/badge/language-C%2B%2B%20%7C%20JavaScript-blue)
 ![Challenge](https://img.shields.io/badge/challenge-21%20Day%20POTD-green)
 ![Platform](https://img.shields.io/badge/platform-GeeksforGeeks-2f8d46)
-![Progress](https://img.shields.io/badge/progress-6%2F21-orange)
+![Progress](https://img.shields.io/badge/progress-7%2F21-orange)
 
 ## About
 
@@ -25,7 +25,7 @@ This repo is my public log of that streak. Each day gets one solution file, a sh
 | 4 | 2 Dec 2026 | Bipartite Graph | Graphs, BFS, 2-Colouring | Medium | O(V + E) | O(V) |
 | 5 | 3 Dec 2026 | M-Coloring Problem | Backtracking, Graph Coloring | Medium | O(V · m^V) | O(V) |
 | 6 | 4 Dec 2026 | Detect Cycle in a Directed Graph | Graphs, DFS, Cycle Detection | Medium | O(V + E) | O(V) |
-| 7 | | | | | | |
+| 7 | 5 Dec 2026 | Strongly Connected Components (Kosaraju's Algorithm) | Graphs, DFS, Kosaraju | Medium | O(V + E) | O(V + E) |
 | 8 | | | | | | |
 | 9 | | | | | | |
 | 10 | | | | | | |
@@ -42,6 +42,99 @@ This repo is my public log of that streak. Each day gets one solution file, a sh
 | 21 | | | | | | |
 
 ## Solution notes
+
+### Day 7: Strongly Connected Components (Kosaraju's Algorithm)
+
+**Problem:** Given a directed graph as an adjacency list, count its strongly connected components (SCCs). An SCC is a maximal group of vertices in which every vertex can reach every other vertex.
+
+**Approach:** Kosaraju's algorithm, in three steps.
+1. **First DFS on the original graph.** Visit every unvisited vertex, and push a vertex onto a stack when its DFS finishes. The stack now holds vertices in order of finish time.
+2. **Reverse the graph.** Build the transpose graph by flipping every edge `i -> it` into `it -> i`.
+3. **Second DFS on the reversed graph.** Reset the visited array, then pop vertices from the stack. Each time the popped vertex is unvisited, start a DFS from it on the reversed graph and increase the count by one. That DFS visits exactly one SCC.
+
+**Why it works:** Reversing every edge does not change which vertices belong to the same SCC, but it flips the edges that run between different SCCs. Processing vertices in decreasing finish time means each DFS on the reversed graph can only reach vertices inside its own component and cannot leak into another one.
+
+**Connection to earlier days:** If every SCC is shrunk into a single node, the resulting graph is always a DAG, the same structure used on Day 2. Cycle detection (Day 6) says a loop exists, and SCCs say exactly which vertices are trapped in it.
+
+**Where it is used:** Finding tightly connected communities in directed networks, collapsing circular dependencies so build order can be computed, and grouping mutually recursive code in compilers and static analysis.
+
+**Complexity:** O(V + E) time, O(V + E) space (the reversed graph plus the visited array, stack and recursion).
+
+**Result:** 1126 / 1126 test cases passed (second attempt).
+
+```cpp
+class Solution {
+public:
+
+    void dfs(int node, vector<vector<int>>& adj,
+             vector<int>& vis, stack<int>& st) {
+
+        vis[node] = 1;
+
+        for (auto it : adj[node]) {
+            if (!vis[it]) {
+                dfs(it, adj, vis, st);
+            }
+        }
+
+        st.push(node);
+    }
+
+    void dfs2(int node, vector<vector<int>>& adj,
+              vector<int>& vis) {
+
+        vis[node] = 1;
+
+        for (auto it : adj[node]) {
+            if (!vis[it]) {
+                dfs2(it, adj, vis);
+            }
+        }
+    }
+
+    int countSCC(vector<vector<int>>& adj) {
+
+        int n = adj.size();
+
+        vector<int> vis(n, 0);
+        stack<int> st;
+
+        // Step 1: First DFS
+        for (int i = 0; i < n; i++) {
+            if (!vis[i]) {
+                dfs(i, adj, vis, st);
+            }
+        }
+
+        // Step 2: Reverse graph
+        vector<vector<int>> rev(n);
+
+        for (int i = 0; i < n; i++) {
+            for (auto it : adj[i]) {
+                rev[it].push_back(i);
+            }
+        }
+
+        fill(vis.begin(), vis.end(), 0);
+
+        // Step 3: Count SCC
+        int count = 0;
+
+        while (!st.empty()) {
+
+            int node = st.top();
+            st.pop();
+
+            if (!vis[node]) {
+                count++;
+                dfs2(node, rev, vis);
+            }
+        }
+
+        return count;
+    }
+};
+```
 
 ### Day 6: Detect Cycle in a Directed Graph
 
@@ -247,46 +340,4 @@ public:
 
 **The trap:** In an undirected graph every edge works in both directions, so a plain "already visited" check reports a false cycle straight away: from any node you always see the node you just came from.
 
-**Approach:** Breadth-first search that carries `(node, parent)` in the queue.
-1. Keep a `vis` array. Mark a node visited when it enters the queue.
-2. Push the start node with parent `-1`.
-3. Pop `(node, parent)`. For each neighbour `it` of `node`:
-   - if `it` is unvisited, mark it visited and push `(it, node)`;
-   - if `it` is already visited and `it != parent`, another path reaches it, so a cycle exists. Return `true`.
-4. Repeat from every unvisited vertex so that disconnected components are also checked.
-5. If no component produces a cycle, return `false`.
-
-**Why it works:** The only visited neighbour a node is allowed to have is the one it was discovered from. Any other visited neighbour means there are two different routes between the same pair of vertices, which is exactly a cycle.
-
-**Complexity:** O(V + E) time, O(V) space.
-
-**Result:** 1121 / 1121 test cases passed on the first attempt.
-
-### Day 2: Possible Paths Between 2 Vertices
-
-**Problem:** Given a directed acyclic graph (DAG) as an adjacency list and two vertices `u` and `v`, count the number of distinct paths from `u` to `v`. Return the answer modulo 10⁹ + 7.
-
-**Why not plain DFS:** A DFS that walks every path one by one does exponential work, because the same sub-paths are explored again and again.
-
-**Approach:** Topological sort (Kahn's algorithm) combined with dynamic programming.
-1. Compute the in-degree of every vertex.
-2. Set `dp[u] = 1`, because there is exactly one way to reach the start vertex.
-3. Push every vertex with in-degree 0 into a queue.
-4. Pop a vertex `curr`. For each edge `curr -> next`, do `dp[next] = (dp[next] + dp[curr]) % MOD`, then decrease the in-degree of `next`. When it reaches 0, push `next`.
-5. The answer is `dp[v]`.
-
-**Why it works:** A vertex is processed only after all of its predecessors, so by the time `dp[curr]` is used it already holds the full count of paths from `u` to `curr`. Every path is counted once and never re-walked.
-
-**Complexity:** O(V + E) time, O(V) space.
-
-**Result:** 1125 / 1125 test cases passed.
-
-### Day 1: Minimum Edges Between Two Vertices
-
-**Problem:** Given an undirected graph as an adjacency list `adj[][]` and two vertices `u` and `v`, find the minimum number of edges on a path from `u` to `v`. Return `-1` if no path exists.
-
-**Approach:** Breadth-first search from `u`.
-1. Keep a `dist` array initialised to `-1`. It stores the shortest distance from `u` and also marks which nodes are already visited.
-2. Push `u` into a queue with `dist[u] = 0`.
-3. Pop a node. If it is `v`, return its distance. Otherwise push every unvisited neighbour with `dist[neighbour] = dist[node] + 1`.
-4. If the queue empties without
+**Approach:**

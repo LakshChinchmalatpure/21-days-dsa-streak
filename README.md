@@ -5,7 +5,7 @@
 ![Language](https://img.shields.io/badge/language-C%2B%2B%20%7C%20JavaScript-blue)
 ![Challenge](https://img.shields.io/badge/challenge-21%20Day%20POTD-green)
 ![Platform](https://img.shields.io/badge/platform-GeeksforGeeks-2f8d46)
-![Progress](https://img.shields.io/badge/progress-7%2F21-orange)
+![Progress](https://img.shields.io/badge/progress-9%2F21-orange)
 
 ## About
 
@@ -26,8 +26,8 @@ This repo is my public log of that streak. Each day gets one solution file, a sh
 | 5 | 3 Dec 2026 | M-Coloring Problem | Backtracking, Graph Coloring | Medium | O(V · m^V) | O(V) |
 | 6 | 4 Dec 2026 | Detect Cycle in a Directed Graph | Graphs, DFS, Cycle Detection | Medium | O(V + E) | O(V) |
 | 7 | 5 Dec 2026 | Strongly Connected Components (Kosaraju's Algorithm) | Graphs, DFS, Kosaraju | Medium | O(V + E) | O(V + E) |
-| 8 | | | | | | |
-| 9 | | | | | | |
+| 8 | 6 Dec 2026 | Ancestor Nodes in DAG | DAG, DFS | Medium | O(V · (V + E)) | O(V²) |
+| 9 | 7 Dec 2026 | Shortest Path with at most K Nodes | Graphs, Bellman-Ford, DP | Medium | O((k + 1) · (V + E)) | O(V) |
 | 10 | | | | | | |
 | 11 | | | | | | |
 | 12 | | | | | | |
@@ -42,6 +42,81 @@ This repo is my public log of that streak. Each day gets one solution file, a sh
 | 21 | | | | | | |
 
 ## Solution notes
+
+### Day 9: Shortest Path with at most K Nodes
+
+**Problem:** Given a weighted directed graph as a list of edges `[u, v, weight]`, a source `src`, a destination `dst` and an integer `k`, find the cheapest cost from `src` to `dst` using at most `k` intermediate nodes. Return `-1` if no such route exists.
+
+**Why not Dijkstra:** Dijkstra always extends the cheapest path found so far, but it does not track how many edges that path used. A cheap path with too many stops can hide the valid one.
+
+**Approach:** Bellman-Ford limited to `k + 1` rounds.
+1. At most `k` intermediate nodes means at most `k + 1` edges, so run exactly `k + 1` rounds of edge relaxation.
+2. Keep a `dist` array initialised to `INT_MAX`, with `dist[src] = 0`.
+3. In each round, copy the array (`temp = dist`). Read values from `dist` and write the improved ones to `temp`.
+4. For every edge `u -> v` with weight `wt`, if `dist[u]` is reachable, update `temp[v] = min(temp[v], dist[u] + wt)`.
+5. At the end of the round, set `dist = temp`.
+6. If `dist[dst]` is still `INT_MAX`, return `-1`. Otherwise return `dist[dst]`.
+
+**Why the copy matters:** Reading from the old array and writing to the copy means each round extends paths by exactly one edge. Without it, one round could chain several relaxations together and silently break the stop limit.
+
+**Connection to Day 1:** Day 1 was an unweighted shortest path solved with BFS. Here the edges have weights and the path has a constraint, so a different algorithm is needed.
+
+**Where it is used:** Flight and travel search with a limit on connections, network routing with a hop limit (the idea behind TTL), and logistics routes with a cap on transfers.
+
+**Complexity:** O((k + 1) · (V + E)) time (k + 1 rounds, each copying the array and scanning every edge), O(V) space.
+
+**Result:** 1130 / 1130 test cases passed on the first attempt.
+
+```cpp
+class Solution {
+public:
+    int findCheapestCost(int V, vector<vector<int>>& edges, int src, int dst, int k) {
+
+        vector<int> dist(V, INT_MAX);
+        dist[src] = 0;
+
+        // At most k intermediate nodes means at most k+1 edges
+        for(int i = 0; i <= k; i++) {
+
+            vector<int> temp = dist;
+
+            for(auto edge : edges) {
+
+                int u = edge[0];
+                int v = edge[1];
+                int wt = edge[2];
+
+                if(dist[u] != INT_MAX) {
+                    temp[v] = min(temp[v], dist[u] + wt);
+                }
+            }
+
+            dist = temp;
+        }
+
+        if(dist[dst] == INT_MAX)
+            return -1;
+
+        return dist[dst];
+    }
+};
+```
+
+### Day 8: Ancestor Nodes in DAG
+
+**Problem:** Given a directed acyclic graph (DAG), return for every node the list of all nodes that can reach it (its ancestors), in ascending order.
+
+**Approach:** DFS from every node.
+1. For each node `i`, run a DFS that marks every node reachable from `i`.
+2. Every reachable node `j` with `j != i` gets `i` added to its ancestor list.
+3. Looping `i` from `0` to `n - 1` means each list is built in ascending order, so no extra sorting is needed.
+4. Reset the visited array before each run.
+
+**Where it is used:** Impact analysis in build systems ("what does this package depend on, directly or indirectly?"), git history (which commits are ancestors of a release), and role or permission inheritance.
+
+**Complexity:** O(V · (V + E)) time, O(V²) space in the worst case because the output itself can hold that many entries.
+
+**Result:** 265 / 265 test cases passed on the first attempt.
 
 ### Day 7: Strongly Connected Components (Kosaraju's Algorithm)
 
@@ -319,25 +394,3 @@ public:
 
                     for (auto neighbor : adj[node]) {
                         if (color[neighbor] == -1) {
-                            color[neighbor] = 1 - color[node];
-                            q.push(neighbor);
-                        }
-                        else if (color[neighbor] == color[node]) {
-                            return false;
-                        }
-                    }
-                }
-            }
-        }
-        return true;
-    }
-};
-```
-
-### Day 3: Detect Cycle in an Undirected Graph
-
-**Problem:** Given an undirected graph with `V` vertices as an adjacency list, return `true` if the graph contains a cycle, otherwise `false`.
-
-**The trap:** In an undirected graph every edge works in both directions, so a plain "already visited" check reports a false cycle straight away: from any node you always see the node you just came from.
-
-**Approach:**

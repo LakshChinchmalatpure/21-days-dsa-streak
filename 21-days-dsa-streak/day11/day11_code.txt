@@ -1,0 +1,97 @@
+class Solution {
+public:
+
+    int findMinCycle(vector<vector<vector<int>>>& adj) {
+
+        int V = adj.size();
+
+        vector<vector<vector<int>>> graph = adj;
+
+        vector<tuple<int, int, int>> edges;
+
+        // Store every undirected edge only once
+        for (int u = 0; u < V; u++) {
+            for (auto edge : adj[u]) {
+
+                int v = edge[0];
+                int w = edge[1];
+
+                if (u < v) {
+                    edges.push_back({u, v, w});
+                }
+            }
+        }
+
+        long long ans = LLONG_MAX;
+
+        // Try removing every edge
+        for (auto [u, v, w] : edges) {
+
+            // Remove edge u -> v
+            auto it1 = find_if(graph[u].begin(), graph[u].end(),
+                [&](const vector<int>& e) {
+                    return e[0] == v && e[1] == w;
+                });
+
+            // Remove edge v -> u
+            auto it2 = find_if(graph[v].begin(), graph[v].end(),
+                [&](const vector<int>& e) {
+                    return e[0] == u && e[1] == w;
+                });
+
+            if (it1 == graph[u].end() || it2 == graph[v].end())
+                continue;
+
+            vector<int> a = *it1;
+            vector<int> b = *it2;
+
+            graph[u].erase(it1);
+            graph[v].erase(it2);
+
+            // Dijkstra
+            vector<long long> dist(V, LLONG_MAX);
+
+            priority_queue<
+                pair<long long, int>,
+                vector<pair<long long, int>>,
+                greater<pair<long long, int>>
+            > pq;
+
+            dist[u] = 0;
+            pq.push({0, u});
+
+            while (!pq.empty()) {
+
+                auto [d, node] = pq.top();
+                pq.pop();
+
+                if (d > dist[node])
+                    continue;
+
+                for (auto edge : graph[node]) {
+
+                    int next = edge[0];
+                    int wt = edge[1];
+
+                    if (dist[node] + wt < dist[next]) {
+
+                        dist[next] = dist[node] + wt;
+
+                        pq.push({dist[next], next});
+                    }
+                }
+            }
+
+            // Update minimum cycle
+            if (dist[v] != LLONG_MAX) {
+                ans = min(ans, dist[v] + w);
+            }
+
+            // Restore removed edge
+            graph[u].push_back(a);
+            graph[v].push_back(b);
+        }
+
+        return ans == LLONG_MAX ? -1 : (int)ans;
+    }
+};

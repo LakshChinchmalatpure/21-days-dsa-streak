@@ -1,0 +1,38 @@
+class Solution {
+  public:
+
+    void dfs(int node, vector<vector<int>>& adj,
+             vector<bool>& vis) {
+
+        vis[node] = true;
+
+        for (auto neighbor : adj[node]) {
+            if (!vis[neighbor]) {
+                dfs(neighbor, adj, vis);
+            }
+        }
+    }
+
+    vector<vector<int>> findAncestors(vector<vector<int>> &adj) {
+
+        int n = adj.size();
+
+        vector<vector<int>> ans(n);
+
+        for (int i = 0; i < n; i++) {
+
+            vector<bool> vis(n, false);
+
+            dfs(i, adj, vis);
+
+            for (int j = 0; j < n; j++) {
+
+                if (vis[j] && i != j) {
+                    ans[j].push_back(i);
+                }
+            }
+        }
+
+        return ans;
+    }
+};

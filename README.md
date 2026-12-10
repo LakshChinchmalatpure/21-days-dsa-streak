@@ -5,7 +5,7 @@
 ![Language](https://img.shields.io/badge/language-C%2B%2B%20%7C%20JavaScript-blue)
 ![Challenge](https://img.shields.io/badge/challenge-21%20Day%20POTD-green)
 ![Platform](https://img.shields.io/badge/platform-GeeksforGeeks-2f8d46)
-![Progress](https://img.shields.io/badge/progress-11%2F21-orange)
+![Progress](https://img.shields.io/badge/progress-12%2F21-orange)
 
 ## About
 
@@ -30,7 +30,7 @@ This repo is my public log of that streak. Each day gets one solution file, a sh
 | 9 | 7 Dec 2026 | Shortest Path with at most K Nodes | Graphs, Bellman-Ford, DP | Medium | O((k + 1) · (V + E)) | O(V) |
 | 10 | 8 Dec 2026 | Minimum Spanning Tree | Graphs, Prim's Algorithm, Greedy | Medium | O(E log E) | O(V + E) |
 | 11 | 9 Dec 2026 | Minimum Weight Cycle | Graphs, Dijkstra | Hard | O(E² log V) | O(V + E) |
-| 12 | | | | | | |
+| 12 | 10 Dec 2026 | Shortest Cycle | Graphs, BFS | Hard | O(V · (V + E)) | O(V) |
 | 13 | | | | | | |
 | 14 | | | | | | |
 | 15 | | | | | | |
@@ -42,6 +42,74 @@ This repo is my public log of that streak. Each day gets one solution file, a sh
 | 21 | | | | | | |
 
 ## Solution notes
+
+### Day 12: Shortest Cycle
+
+**Problem:** Given an undirected, unweighted graph as an adjacency list, find the length of its shortest cycle. Return `-1` if the graph has no cycle.
+
+**Approach:** BFS from every vertex.
+1. For each start vertex `i`, run a BFS with a `dist` array and a `parent` array, both initialised to `-1`.
+2. When a neighbour is unvisited, set its distance to `dist[node] + 1`, record its parent and push it.
+3. When a neighbour is already visited and is not the parent of the current node, the BFS has found a non-tree edge, which closes a cycle. Its length is `dist[node] + dist[neighbor] + 1`.
+4. Keep the minimum length over all start vertices.
+5. If no cycle was found, return `-1`.
+
+**Why the minimum over every start works:** From a single start vertex the formula can overestimate the length of a cycle it finds. When the start vertex lies on the shortest cycle, though, the formula gives the exact length. Trying every vertex as the start guarantees that the shortest cycle is found.
+
+**Connection to Day 11:** Day 11 asked for the cheapest cycle in a weighted graph, solved by removing each edge and running Dijkstra. With no weights, plain BFS is enough.
+
+**Where it is used:** Finding the shortest ring in a network (redundancy planning), computing a graph's girth in graph analysis, and spotting the tightest loop in a dependency or routing map.
+
+**Complexity:** O(V · (V + E)) time (one BFS per vertex), O(V) space.
+
+**Result:** 300 / 300 test cases passed (second attempt).
+
+```cpp
+class Solution {
+public:
+    int shortCycle(vector<vector<int>>& adj) {
+
+        int V = adj.size();
+        int ans = INT_MAX;
+
+        for (int i = 0; i < V; i++) {
+
+            vector<int> dist(V, -1);
+            vector<int> parent(V, -1);
+
+            queue<int> q;
+
+            dist[i] = 0;
+            q.push(i);
+
+            while (!q.empty()) {
+
+                int node = q.front();
+                q.pop();
+
+                for (auto neighbor : adj[node]) {
+
+                    if (dist[neighbor] == -1) {
+
+                        dist[neighbor] = dist[node] + 1;
+                        parent[neighbor] = node;
+
+                        q.push(neighbor);
+                    }
+                    else if (parent[node] != neighbor) {
+
+                        int len = dist[node] + dist[neighbor] + 1;
+
+                        ans = min(ans, len);
+                    }
+                }
+            }
+        }
+
+        return (ans == INT_MAX) ? -1 : ans;
+    }
+};
+```
 
 ### Day 11: Minimum Weight Cycle
 
@@ -324,425 +392,4 @@ public:
 
 **Why it works:** Reversing every edge does not change which vertices belong to the same SCC, but it flips the edges that run between different SCCs. Processing vertices in decreasing finish time means each DFS on the reversed graph can only reach vertices inside its own component and cannot leak into another one.
 
-**Connection to earlier days:** If every SCC is shrunk into a single node, the resulting graph is always a DAG, the same structure used on Day 2. Cycle detection (Day 6) says a loop exists, and SCCs say exactly which vertices are trapped in it.
-
-**Where it is used:** Finding tightly connected communities in directed networks, collapsing circular dependencies so build order can be computed, and grouping mutually recursive code in compilers and static analysis.
-
-**Complexity:** O(V + E) time, O(V + E) space (the reversed graph plus the visited array, stack and recursion).
-
-**Result:** 1126 / 1126 test cases passed (second attempt).
-
-```cpp
-class Solution {
-public:
-
-    void dfs(int node, vector<vector<int>>& adj,
-             vector<int>& vis, stack<int>& st) {
-
-        vis[node] = 1;
-
-        for (auto it : adj[node]) {
-            if (!vis[it]) {
-                dfs(it, adj, vis, st);
-            }
-        }
-
-        st.push(node);
-    }
-
-    void dfs2(int node, vector<vector<int>>& adj,
-              vector<int>& vis) {
-
-        vis[node] = 1;
-
-        for (auto it : adj[node]) {
-            if (!vis[it]) {
-                dfs2(it, adj, vis);
-            }
-        }
-    }
-
-    int countSCC(vector<vector<int>>& adj) {
-
-        int n = adj.size();
-
-        vector<int> vis(n, 0);
-        stack<int> st;
-
-        // Step 1: First DFS
-        for (int i = 0; i < n; i++) {
-            if (!vis[i]) {
-                dfs(i, adj, vis, st);
-            }
-        }
-
-        // Step 2: Reverse graph
-        vector<vector<int>> rev(n);
-
-        for (int i = 0; i < n; i++) {
-            for (auto it : adj[i]) {
-                rev[it].push_back(i);
-            }
-        }
-
-        fill(vis.begin(), vis.end(), 0);
-
-        // Step 3: Count SCC
-        int count = 0;
-
-        while (!st.empty()) {
-
-            int node = st.top();
-            st.pop();
-
-            if (!vis[node]) {
-                count++;
-                dfs2(node, rev, vis);
-            }
-        }
-
-        return count;
-    }
-};
-```
-
-### Day 6: Detect Cycle in a Directed Graph
-
-**Problem:** Given a directed graph with `V` vertices as an adjacency list, return `true` if it contains a cycle, otherwise `false`.
-
-**Why the Day 3 approach fails here:** In an undirected graph, "visited and not my parent" signals a cycle. In a directed graph that rule is wrong, because a node can be reached through two different branches (a diamond shape) without any cycle.
-
-**Approach:** DFS with two arrays.
-1. `vis[]` marks every node that has been visited at any point in the search.
-2. `pathVis[]` marks only the nodes on the current recursion path.
-3. For each neighbour of the current node:
-   - if it is unvisited, recurse into it, and return `true` if that recursion finds a cycle;
-   - if it is already on the current path (`pathVis[neighbor]`), there is a back edge, so a cycle exists. Return `true`.
-4. When leaving a node, reset `pathVis[node] = 0`, so a finished branch is never mistaken for part of the current path.
-5. Start a DFS from every unvisited vertex so that disconnected components are covered.
-
-**Why it works:** A directed cycle exists exactly when DFS reaches a node that is still on its own recursion path. Nodes that were visited but have already finished cannot close a cycle.
-
-**Where it is used:** Circular imports and dependency loops in build tools and package managers, deadlock detection (a cycle in a wait-for graph), and circular references in workflows and task pipelines.
-
-**Complexity:** O(V + E) time, O(V) space for the two arrays and the recursion stack.
-
-**Result:** 1123 / 1123 test cases passed (second attempt).
-
-```cpp
-class Solution {
-  public:
-
-    bool dfs(int node, vector<vector<int>>& adj,
-             vector<int>& vis, vector<int>& pathVis) {
-
-        vis[node] = 1;
-        pathVis[node] = 1;
-
-        for (auto neighbor : adj[node]) {
-
-            if (!vis[neighbor]) {
-                if (dfs(neighbor, adj, vis, pathVis))
-                    return true;
-            }
-            else if (pathVis[neighbor]) {
-                return true;
-            }
-        }
-
-        pathVis[node] = 0;
-        return false;
-    }
-
-    bool isCyclic(vector<vector<int>> &adj) {
-
-        int V = adj.size();
-
-        vector<int> vis(V, 0);
-        vector<int> pathVis(V, 0);
-
-        for (int i = 0; i < V; i++) {
-
-            if (!vis[i]) {
-                if (dfs(i, adj, vis, pathVis))
-                    return true;
-            }
-        }
-
-        return false;
-    }
-};
-```
-
-### Day 5: M-Coloring Problem
-
-**Problem:** Given an undirected graph as an adjacency list and an integer `m`, determine whether every vertex can be coloured with at most `m` colours so that no two adjacent vertices share a colour.
-
-**Approach:** Backtracking.
-1. Keep a `color` array initialised to `0` (uncoloured).
-2. Colour vertices one at a time, starting from vertex `0`. For the current vertex, try every colour from `1` to `m`.
-3. `isSafe()` checks that no neighbour of the vertex already has that colour.
-4. If the colour is safe, assign it and recurse to the next vertex.
-5. If the recursion fails, undo the choice (`color[node] = 0`) and try the next colour. This undo step is the backtracking.
-6. When `node == n`, every vertex has a valid colour, so return `true`. If no colour works for a vertex, return `false` for that branch.
-
-**Connection to Day 4:** Checking for 2 colours (bipartite) is solvable in O(V + E) with BFS. For `m >= 3` the problem is NP-complete, so no known algorithm is guaranteed to be fast on every input, and backtracking is the standard approach.
-
-**Where it is used:** Timetable and exam scheduling, register allocation in compilers, frequency assignment for towers and Wi-Fi channels.
-
-**Complexity:** O(V · m^V) time in the worst case (m choices per vertex, plus the safety check), O(V) space for the colour array and recursion depth.
-
-**Result:** 365 / 365 test cases passed on the first attempt.
-
-```cpp
-class Solution {
-public:
-
-    bool isSafe(int node, int col, vector<int>& color,
-                vector<vector<int>>& adj) {
-
-        for (int neighbor : adj[node]) {
-
-            if (color[neighbor] == col) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    bool solve(int node, int n, int m,
-               vector<int>& color,
-               vector<vector<int>>& adj) {
-
-        // All nodes are colored
-        if (node == n) {
-            return true;
-        }
-
-        // Try all m colors
-        for (int col = 1; col <= m; col++) {
-
-            if (isSafe(node, col, color, adj)) {
-
-                color[node] = col;
-
-                if (solve(node + 1, n, m, color, adj)) {
-                    return true;
-                }
-
-                // Backtracking
-                color[node] = 0;
-            }
-        }
-
-        return false;
-    }
-
-    bool graphColoring(vector<vector<int>>& adj, int m) {
-
-        int n = adj.size();
-
-        vector<int> color(n, 0);
-
-        return solve(0, n, m, color, adj);
-    }
-};
-```
-
-### Day 4: Bipartite Graph
-
-**Problem:** Given an undirected graph as an adjacency list, return `true` if it is bipartite, meaning its vertices can be split into two groups so that every edge joins a vertex from one group to a vertex in the other.
-
-**Approach:** BFS 2-colouring.
-1. Keep a `color` array initialised to `-1` (uncoloured).
-2. For every uncoloured vertex, colour it `0` and push it into a queue. Starting from every uncoloured vertex also covers disconnected components.
-3. Pop a node. For each neighbour:
-   - if it is uncoloured, give it the opposite colour, `1 - color[node]`, and push it;
-   - if it already has the same colour as `node`, two adjacent vertices share a group, so return `false`.
-4. If every component is coloured without a clash, return `true`.
-
-**Why it works:** A graph is bipartite exactly when it can be 2-coloured. BFS gives each vertex a colour based on its distance from the start, and a clash means an odd-length cycle exists, which a bipartite graph cannot contain.
-
-**Where it is used:** Matching problems (users to items, workers to jobs), scheduling-conflict checks, and validating two-sided relationship models.
-
-**Complexity:** O(V + E) time, O(V) space.
-
-**Result:** 1120 / 1120 test cases passed.
-
-```cpp
-class Solution {
-public:
-    bool isBipartite(vector<vector<int>> &adj) {
-        int n = adj.size();
-        vector<int> color(n, -1);
-        queue<int> q;
-
-        for (int i = 0; i < n; i++) {
-            if (color[i] == -1) {
-                color[i] = 0;
-                q.push(i);
-
-                while (!q.empty()) {
-                    int node = q.front();
-                    q.pop();
-
-                    for (auto neighbor : adj[node]) {
-                        if (color[neighbor] == -1) {
-                            color[neighbor] = 1 - color[node];
-                            q.push(neighbor);
-                        }
-                        else if (color[neighbor] == color[node]) {
-                            return false;
-                        }
-                    }
-                }
-            }
-        }
-        return true;
-    }
-};
-```
-
-### Day 3: Detect Cycle in an Undirected Graph
-
-**Problem:** Given an undirected graph with `V` vertices as an adjacency list, return `true` if the graph contains a cycle, otherwise `false`.
-
-**The trap:** In an undirected graph every edge works in both directions, so a plain "already visited" check reports a false cycle straight away: from any node you always see the node you just came from.
-
-**Approach:** Breadth-first search that carries `(node, parent)` in the queue.
-1. Keep a `vis` array. Mark a node visited when it enters the queue.
-2. Push the start node with parent `-1`.
-3. Pop `(node, parent)`. For each neighbour `it` of `node`:
-   - if `it` is unvisited, mark it visited and push `(it, node)`;
-   - if `it` is already visited and `it != parent`, another path reaches it, so a cycle exists. Return `true`.
-4. Repeat from every unvisited vertex so that disconnected components are also checked.
-5. If no component produces a cycle, return `false`.
-
-**Why it works:** The only visited neighbour a node is allowed to have is the one it was discovered from. Any other visited neighbour means there are two different routes between the same pair of vertices, which is exactly a cycle.
-
-**Complexity:** O(V + E) time, O(V) space.
-
-**Result:** 1121 / 1121 test cases passed on the first attempt.
-
-### Day 2: Possible Paths Between 2 Vertices
-
-**Problem:** Given a directed acyclic graph (DAG) as an adjacency list and two vertices `u` and `v`, count the number of distinct paths from `u` to `v`. Return the answer modulo 10⁹ + 7.
-
-**Why not plain DFS:** A DFS that walks every path one by one does exponential work, because the same sub-paths are explored again and again.
-
-**Approach:** Topological sort (Kahn's algorithm) combined with dynamic programming.
-1. Compute the in-degree of every vertex.
-2. Set `dp[u] = 1`, because there is exactly one way to reach the start vertex.
-3. Push every vertex with in-degree 0 into a queue.
-4. Pop a vertex `curr`. For each edge `curr -> next`, do `dp[next] = (dp[next] + dp[curr]) % MOD`, then decrease the in-degree of `next`. When it reaches 0, push `next`.
-5. The answer is `dp[v]`.
-
-**Why it works:** A vertex is processed only after all of its predecessors, so by the time `dp[curr]` is used it already holds the full count of paths from `u` to `curr`. Every path is counted once and never re-walked.
-
-**Complexity:** O(V + E) time, O(V) space.
-
-**Result:** 1125 / 1125 test cases passed.
-
-### Day 1: Minimum Edges Between Two Vertices
-
-**Problem:** Given an undirected graph as an adjacency list `adj[][]` and two vertices `u` and `v`, find the minimum number of edges on a path from `u` to `v`. Return `-1` if no path exists.
-
-**Approach:** Breadth-first search from `u`.
-1. Keep a `dist` array initialised to `-1`. It stores the shortest distance from `u` and also marks which nodes are already visited.
-2. Push `u` into a queue with `dist[u] = 0`.
-3. Pop a node. If it is `v`, return its distance. Otherwise push every unvisited neighbour with `dist[neighbour] = dist[node] + 1`.
-4. If the queue empties without reaching `v`, the graph has no path between them, so return `-1`.
-
-**Why BFS:** All edges have equal weight, and BFS explores the graph level by level, so the first time it reaches `v` is guaranteed to be the shortest path.
-
-**Complexity:** O(V + E) time, O(V) space.
-
-```cpp
-int minEdges(vector<vector<int>>& adj, int u, int v) {
-    int n = adj.size();
-    vector<int> dist(n, -1);
-    queue<int> q;
-
-    q.push(u);
-    dist[u] = 0;
-
-    while (!q.empty()) {
-        int node = q.front();
-        q.pop();
-
-        if (node == v) return dist[node];
-
-        for (int neighbour : adj[node]) {
-            if (dist[neighbour] == -1) {
-                dist[neighbour] = dist[node] + 1;
-                q.push(neighbour);
-            }
-        }
-    }
-    return -1;
-}
-```
-
-## Repository structure
-
-```
-21-days-dsa-streak/
-├── README.md
-├── day-01-minimum-edges-between-two-vertices.cpp
-├── day-02-possible-paths-between-2-vertices.js
-├── day-03-detect-cycle-in-an-undirected-graph.cpp
-├── day-04-bipartite-graph.cpp
-├── day-05-m-coloring-problem.cpp
-├── day-06-detect-cycle-in-a-directed-graph.cpp
-├── day-07-strongly-connected-components-kosaraju.cpp
-├── day-08-ancestor-nodes-in-dag.cpp
-├── day-09-shortest-path-with-at-most-k-nodes.cpp
-├── day-10-minimum-spanning-tree.cpp
-├── day-11-minimum-weight-cycle.cpp
-├── day-12-<problem-name>
-├── ...
-└── day-21-<problem-name>
-```
-
-Each file starts with a short comment block:
-
-```
-// Problem   : <name>
-// Platform  : GeeksforGeeks POTD
-// Approach  : <2-3 lines>
-// Time      : O(...)
-// Space     : O(...)
-```
-
-## Running a solution locally
-
-```bash
-# C++ solutions
-g++ -std=c++17 day-01-minimum-edges-between-two-vertices.cpp -o day01
-./day01
-
-# JavaScript solutions
-node day-02-possible-paths-between-2-vertices.js
-```
-
-The solutions are written in the GeeksforGeeks function format (`class Solution`), so add your own driver code (`main()` in C++, a small test call in JavaScript) to run them locally.
-
-## Challenge rules I'm following
-
-- Solve the GfG Problem of the Day, every day, for 21 consecutive days
-- Post a screenshot of each solved problem on LinkedIn with #geekstreak and #npci, tagging GeeksforGeeks and NPCI
-- Keep all screenshots for verification
-- Post a final write-up on Day 21
-
-## Connect
-
-- LinkedIn: [laksh-chinchmalatpure](https://linkedin.com/in/laksh-chinchmalatpure-999565328)
-- GitHub: [LakshChinchmalatpure](https://github.com/LakshChinchmalatpure)
-- Email: lakshchinchmalatpure@gmail.com
-
-If this repo helps you, a star ⭐ is appreciated, and feel free to suggest a better approach in an issue.
-
----
-
-*#geekstreak #npci #DSA #GeeksforGeeks #Cpp #JavaScript #ProblemSolving*
+**Connection

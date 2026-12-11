@@ -1,0 +1,66 @@
+class Solution {
+public:
+
+    pair<int, int> bfs(int src, vector<vector<int>>& adj,
+                       vector<int>& vis) {
+
+        queue<int> q;
+        q.push(src);
+
+        vis[src] = 1;
+
+        int farthest = src;
+        int maxDist = 0;
+
+        vector<int> dist(adj.size(), -1);
+        dist[src] = 0;
+
+        while (!q.empty()) {
+            int node = q.front();
+            q.pop();
+
+            if (dist[node] > maxDist) {
+                maxDist = dist[node];
+                farthest = node;
+            }
+
+            for (int nei : adj[node]) {
+                if (dist[nei] == -1) {
+                    dist[nei] = dist[node] + 1;
+                    vis[nei] = 1;
+                    q.push(nei);
+                }
+            }
+        }
+
+        return {farthest, maxDist};
+    }
+
+    int diameter(vector<vector<int>>& adj) {
+
+        int n = adj.size();
+        vector<int> vis(n, 0);
+
+        int ans = 0;
+
+        for (int i = 0; i < n; i++) {
+
+            if (!vis[i]) {
+
+                // First BFS: Find farthest node
+                auto p = bfs(i, adj, vis);
+
+                int farthest = p.first;
+
+                // Second BFS: Find diameter
+                vector<int> temp(n, 0);
+
+                auto q = bfs(farthest, adj, temp);
+
+                ans = max(ans, q.second);
+            }
+        }
+
+        return ans;
+    }
+};

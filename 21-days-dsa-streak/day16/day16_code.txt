@@ -1,0 +1,101 @@
+class Solution {
+public:
+    void dfs1(int u, vector<vector<int>>& adj,
+              vector<bool>& vis, vector<int>& order) {
+
+        vis[u] = true;
+
+        for(int v : adj[u]) {
+            if(!vis[v])
+                dfs1(v, adj, vis, order);
+        }
+
+        order.push_back(u);
+    }
+
+    void dfs2(int u, vector<vector<int>>& rev,
+              vector<bool>& vis, vector<int>& comp,
+              int id, int& sz) {
+
+        vis[u] = true;
+        comp[u] = id;
+        sz++;
+
+        for(int v : rev[u]) {
+            if(!vis[v])
+                dfs2(v, rev, vis, comp, id, sz);
+        }
+    }
+
+    int reachableRooms(int n, vector<vector<int>>& gates) {
+
+        vector<vector<int>> adj(n + 1), rev(n + 1);
+
+        for(auto &e : gates) {
+            int u = e[0];
+            int v = e[1];
+
+            adj[u].push_back(v);
+            rev[v].push_back(u);
+        }
+
+        vector<bool> vis(n + 1, false);
+        vector<int> order;
+
+        // First pass
+        for(int i = 1; i <= n; i++) {
+            if(!vis[i])
+                dfs1(i, adj, vis, order);
+        }
+
+        // Second pass
+        fill(vis.begin(), vis.end(), false);
+
+        vector<int> comp(n + 1, -1);
+        vector<int> sz;
+
+        int id = 0;
+
+        for(int i = n - 1; i >= 0; i--) {
+            int u = order[i];
+
+            if(!vis[u]) {
+                int cnt = 0;
+
+                dfs2(u, rev, vis, comp, id, cnt);
+
+                sz.push_back(cnt);
+                id++;
+            }
+        }
+
+        // Find sink SCCs
+        vector<bool> hasOut(id, false);
+
+        for(auto &e : gates) {
+            int u = e[0];
+            int v = e[1];
+
+            if(comp[u] != comp[v]) {
+                hasOut[comp[u]] = true;
+            }
+        }
+
+        int sink = -1;
+        int sinkCount = 0;
+
+        for(int i = 0; i < id; i++) {
+            if(!hasOut[i]) {
+                sink = i;
+                sinkCount++;
+            }
+        }
+
+        // Multiple sink SCCs means no room is reachable
+        // from every other room.
+        if(sinkCount != 1)
+            return 0;
+
+        return sz[sink];
+    }
+};

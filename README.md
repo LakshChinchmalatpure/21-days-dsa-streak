@@ -5,15 +5,17 @@
 ![Language](https://img.shields.io/badge/language-C%2B%2B%20%7C%20JavaScript-blue)
 ![Challenge](https://img.shields.io/badge/challenge-21%20Day%20POTD-green)
 ![Platform](https://img.shields.io/badge/platform-GeeksforGeeks-2f8d46)
-![Progress](https://img.shields.io/badge/progress-20%2F21-orange)
+![Progress](https://img.shields.io/badge/completed-21%2F21-brightgreen)
 
 ## About
 
-I'm taking part in the **21 Days POTD Challenge by GeeksforGeeks, powered by NPCI** (#geekstreak, #npci). The rule is simple: solve the GeeksforGeeks Problem of the Day every day for 21 consecutive days, with no gaps.
+I took part in the **21 Days POTD Challenge by GeeksforGeeks, powered by NPCI** (#geekstreak, #npci). The rule was simple: solve the GeeksforGeeks Problem of the Day every day for 21 consecutive days, with no gaps.
 
-This repo is my public log of that streak. Each day gets one solution file, a short note on the approach, and its time and space complexity. The commit history shows the streak day by day.
+**Status: completed, 21 / 21 days (29 Nov – 19 Dec 2026), no missed day.**
 
-**Why I'm doing it:** I'm a B.Tech IT student (SGGSIE&T Nanded) building toward AI/ML and full-stack engineering roles. Strong DSA fundamentals keep the systems I build (RAG pipelines, real-time apps) fast and correct, and daily practice is the most reliable way to build them.
+This repo is my public log of that streak. Each day has one solution file, a short note on the approach, and its time and space complexity. The commit history shows the streak day by day.
+
+**Why I did it:** I'm a B.Tech IT student (SGGSIE&T Nanded) building toward AI/ML and full-stack engineering roles. Strong DSA fundamentals keep the systems I build (RAG pipelines, real-time apps) fast and correct, and daily practice is the most reliable way to build them.
 
 ## Progress
 
@@ -39,9 +41,60 @@ This repo is my public log of that streak. Each day gets one solution file, a sh
 | 18 | 16 Dec 2026 | Euler Circuit and Path | Graphs, DFS, Euler's Theorem | Medium | O(V + E) | O(V) |
 | 19 | 17 Dec 2026 | Is it a Tree | Graphs, BFS, Trees | Medium | O(V + E) | O(V + E) |
 | 20 | 18 Dec 2026 | Shortest Path in Weighted Undirected Graph | Graphs, Dijkstra, Path Reconstruction | Medium | O((V + E) log V) | O(V + E) |
-| 21 | | | | | | |
+| 21 | 19 Dec 2026 | Minimize the Heights II | Arrays, Sorting, Greedy | Medium | O(n log n) | O(1) |
 
 ## Solution notes
+
+### Day 21: Minimize the Heights II
+
+**Problem:** Given the heights of `n` towers and an integer `k`, every tower must be changed exactly once, either raised by `k` or lowered by `k`. Minimise the difference between the tallest and the shortest tower afterwards. A height may not become negative.
+
+**Key idea:** After sorting, the best choice raises a prefix of the towers and lowers the rest. Only the towers next to the split can become the new minimum or maximum, so each split needs a constant-time check.
+
+**Approach:** Sort, then try every split point.
+1. Sort the array.
+2. Start with the answer `arr[n - 1] - arr[0]`. This is the result if every tower is changed in the same direction.
+3. For each split `i` from `1` to `n - 1`, the towers before `i` go up by `k` and the towers from `i` onwards go down by `k`.
+4. Skip the split if `arr[i] - k < 0`, because that tower would have a negative height.
+5. The new minimum is `min(arr[0] + k, arr[i] - k)` and the new maximum is `max(arr[i - 1] + k, arr[n - 1] - k)`.
+6. Keep the smallest `maximum - minimum` over all splits.
+
+**Why it works:** In sorted order, raising a smaller tower and lowering a taller one can only shrink the gap. Raising a taller tower while lowering a smaller one could only widen it, so the optimal assignment is always a prefix raised and a suffix lowered. Within a split, the extreme values can only come from the first and last towers of each group.
+
+**Connection to earlier days:** This was the first problem of the challenge that was not a graph. Sorting plus one pass replaced the graph traversals, and the same habit applied: find the structure in the input (a sorted order) before choosing an algorithm.
+
+**Where it is used:** Balancing loads or sizes under a fixed adjustment, reducing the spread of values after a uniform shift, and other problems where sorting turns a search over choices into a single pass.
+
+**Complexity:** O(n log n) time (the sort dominates, the pass is O(n)), O(1) extra space.
+
+**Result:** 1115 / 1115 test cases passed (2 attempts).
+
+```cpp
+class Solution {
+  public:
+    int getMinDiff(vector<int> &arr, int k) {
+        int n = arr.size();
+
+        sort(arr.begin(), arr.end());
+
+        int ans = arr[n - 1] - arr[0];
+
+        for (int i = 1; i < n; i++) {
+
+            if (arr[i] - k < 0)
+                continue;
+
+            int mini = min(arr[0] + k, arr[i] - k);
+
+            int maxi = max(arr[i - 1] + k, arr[n - 1] - k);
+
+            ans = min(ans, maxi - mini);
+        }
+
+        return ans;
+    }
+};
+```
 
 ### Day 20: Shortest Path in Weighted Undirected Graph
 
@@ -1430,7 +1483,7 @@ int minEdges(vector<vector<int>>& adj, int u, int v) {
 ├── day-18-euler-circuit-and-path.cpp
 ├── day-19-is-it-a-tree.cpp
 ├── day-20-shortest-path-in-weighted-undirected-graph.cpp
-└── day-21-<problem-name>
+└── day-21-minimize-the-heights-ii.cpp
 ```
 
 Each file starts with a short comment block:
@@ -1456,12 +1509,19 @@ node day-02-possible-paths-between-2-vertices.js
 
 The solutions are written in the GeeksforGeeks function format (`class Solution`), so add your own driver code (`main()` in C++, a small test call in JavaScript) to run them locally.
 
-## Challenge rules I'm following
+## Challenge rules I followed
 
 - Solve the GfG Problem of the Day, every day, for 21 consecutive days
 - Post a screenshot of each solved problem on LinkedIn with #geekstreak and #npci, tagging GeeksforGeeks and NPCI
 - Keep all screenshots for verification
 - Post a final write-up on Day 21
+
+## What I took from the 21 days
+
+- The structure of the input decides the cost: general graph, tree, or one outgoing edge per node gave three very different complexities for the same kind of question.
+- Old topics return inside new problems: BFS from Day 1 came back many times, Kosaraju from Day 7 powered Day 16, and Dijkstra from Day 11 returned on Day 20.
+- Explaining why a solution works, in writing every day, mattered more than getting it accepted.
+- Next: redo the problems that took more than one attempt, then Dynamic Programming and Heaps.
 
 ## Connect
 
